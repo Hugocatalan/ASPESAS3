@@ -25,3 +25,27 @@
   display: flex;
   gap: 0.6rem;
 }
+/* Contenedor del listado (aplica a atletas, entrenadores, jueces, etc.) */
+.datos-list {
+  margin-top: 0.75rem;
+  overflow-x: auto;          /* 👈 permite scroll horizontal en mobile */
+}
+
+/* Aseguramos que la tabla se comporte bien dentro del scroll */
+.datos-list table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;          /* 👈 obliga a que haya scroll cuando la pantalla es más chica */
+}
+
+/* Un poco más compacto en pantallas chicas */
+@media (max-width: 600px) {
+  .datos-list table {
+    font-size: 0.8rem;
+  }
+
+  .datos-list table th,
+  .datos-list table td {
+    padding: 0.25rem 0.35rem;
+  }
+}
