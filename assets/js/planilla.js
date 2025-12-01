@@ -218,66 +218,12 @@ function canAccessAttempt(liftId, attempt) {
     if (attempt === 2) return isAttemptFinished("arranque", 1);
     if (attempt === 3) return isAttemptFinished("arranque", 2);
   } else if (liftId === "envion") {
-    // primero: Arranque 3 debe estar terminado
     if (!isAttemptFinished("arranque", 3)) return false;
     if (attempt === 1) return true;
     if (attempt === 2) return isAttemptFinished("envion", 1);
     if (attempt === 3) return isAttemptFinished("envion", 2);
   }
   return false;
-}
-
-/**
- * Actualiza el estado visual (habilitado / deshabilitado) de:
- * - pestañas de levantamiento (Arranque / Envión)
- * - pestañas de intentos (1 / 2 / 3) según el lift actual
- */
-function updateTabsAvailability() {
-  // Primero limpiamos todos los resaltados previos
-  document.querySelectorAll(".next-target").forEach(el => {
-    el.classList.remove("next-target");
-  });
-
-  // LIFT TABS
-  const liftTabs = document.querySelectorAll(".tab-lift");
-  liftTabs.forEach((tab) => {
-    const liftId = tab.dataset.lift;
-    let enabled = true;
-
-    // Envión se habilita sólo si Arranque 3 está finalizado
-    if (liftId === "envion") {
-      enabled = isAttemptFinished("arranque", 3);
-    }
-
-    tab.classList.toggle("disabled", !enabled);
-  });
-
-  // ATTEMPT TABS
-  const attemptTabs = document.querySelectorAll(".tab-attempt");
-  let nextHighlighted = false;
-
-  attemptTabs.forEach((tab) => {
-    const attempt = Number(tab.dataset.attempt || "1");
-    const enabled = canAccessAttempt(currentLift, attempt);
-
-    tab.classList.toggle("disabled", !enabled);
-
-    // Resaltar sólo el PRIMER intento disponible sin terminar
-    if (enabled && !isAttemptFinished(currentLift, attempt) && !nextHighlighted) {
-      tab.classList.add("next-target");
-      nextHighlighted = true;
-    }
-  });
-}
-function scrollToNextTarget() {
-  const target = document.querySelector(".next-target");
-  if (!target) return;
-
-  // Scroll suave hacia el elemento
-  target.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
 }
 
 // -------------------------
@@ -335,7 +281,7 @@ function populateSelectorsFromStorage() {
     jueces.forEach((j) => {
       const opt = document.createElement("option");
       opt.value = j.id;
-      opt.textContent = j.nombre; // juez imparcial, sin institución
+      opt.textContent = j.nombre;
       judgeSelect.appendChild(opt);
     });
   }
@@ -606,6 +552,8 @@ function loadAttemptStatusIntoUI() {
   if (!chkValido || !chkNulo) return;
 
   const st = getAttemptStatus(currentLift, currentAttempt);
+
+  // Siempre setear explícitamente según el estado de ese intento
   chkValido.checked = !!st.valido;
   chkNulo.checked = !!st.nulo;
 }
@@ -615,27 +563,34 @@ function setupAttemptStatusUI() {
   const chkNulo = document.getElementById("chkIntentoNulo");
   if (!chkValido || !chkNulo) return;
 
+  // -------- INTENTO VÁLIDO --------
   chkValido.addEventListener("change", () => {
     const st = getAttemptStatus(currentLift, currentAttempt);
+
     st.valido = chkValido.checked;
     if (st.valido) {
       st.nulo = false;
       chkNulo.checked = false;
     }
+
     recalcTotals();
     updateTabsAvailability();
-    scrollToNextTarget();
+    goToNextAttemptInSequence(); // 👈 abre automáticamente el siguiente intento
   });
 
+  // -------- INTENTO NULO --------
   chkNulo.addEventListener("change", () => {
     const st = getAttemptStatus(currentLift, currentAttempt);
+
     st.nulo = chkNulo.checked;
     if (st.nulo) {
       st.valido = false;
       chkValido.checked = false;
     }
+
     recalcTotals();
-    updateTabsAvailability(); // puede habilitar el siguiente intento / envión
+    updateTabsAvailability();
+    goToNextAttemptInSequence(); // 👈 mismo comportamiento que válido
   });
 }
 
@@ -746,62 +701,134 @@ function updateCurrentIndicator() {
 }
 
 // -------------------------
-// TABS – LEVANTAMIENTO / INTENTOS
+// TABS – HABILITACIÓN Y RESALTADO
+// -------------------------
+
+function updateTabsAvailability() {
+  // LIFT TABS
+  const liftTabs = document.querySelectorAll(".tab-lift");
+  liftTabs.forEach((tab) => {
+    const liftId = tab.dataset.lift;
+    let enabled = true;
+
+    if (liftId === "envion") {
+      enabled = isAttemptFinished("arranque", 3);
+    }
+
+    tab.classList.toggle("disabled", !enabled);
+    tab.classList.remove("next-target");
+
+    if (enabled && liftId === currentLift) {
+      tab.classList.add("next-target");
+    }
+  });
+
+  // ATTEMPT TABS
+  const attemptTabs = document.querySelectorAll(".tab-attempt");
+  attemptTabs.forEach((tab) => {
+    const attempt = Number(tab.dataset.attempt || "1");
+    const enabled = canAccessAttempt(currentLift, attempt);
+
+    tab.classList.toggle("disabled", !enabled);
+    tab.classList.remove("next-target");
+
+    if (enabled && attempt === currentAttempt) {
+      tab.classList.add("next-target");
+    }
+  });
+}
+
+// Activa un levantamiento + intento (usado por tabs y por la progresión automática)
+function activateLiftAttempt(liftId, attempt) {
+  if (!canAccessAttempt(liftId, attempt)) return;
+
+  currentLift = liftId;
+  currentAttempt = attempt;
+
+  // Actualizar tabs de levantamiento
+  const liftTabs = document.querySelectorAll(".tab-lift");
+  liftTabs.forEach((tab) => {
+    const id = tab.dataset.lift;
+    tab.classList.toggle("active", id === currentLift);
+  });
+
+  // Actualizar tabs de intento
+  const attemptTabs = document.querySelectorAll(".tab-attempt");
+  attemptTabs.forEach((tab) => {
+    const a = Number(tab.dataset.attempt || "1");
+    tab.classList.toggle("active", a === currentAttempt);
+  });
+
+  // Actualizar labels
+  const liftLabel = LIFTS.find((l) => l.id === currentLift)?.label || currentLift;
+  const currentLiftLabel = document.getElementById("currentLiftLabel");
+  if (currentLiftLabel) currentLiftLabel.textContent = liftLabel;
+
+  const attemptLabel = document.getElementById("currentAttemptLabel");
+  if (attemptLabel) attemptLabel.textContent = `Intento ${currentAttempt}`;
+
+  // Renderizar contenido del intento actual
+  renderPhases();
+  loadAttemptStatusIntoUI();
+  recalcTotals();
+  updateCurrentIndicator();
+  updateTabsAvailability();
+
+  // Scroll suave hacia la sección técnica
+  const indicator = document.querySelector(".current-lift-indicator");
+  if (indicator) {
+    indicator.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+}
+
+// Progresión automática: Arranque 1→2→3→Envión 1→2→3
+function goToNextAttemptInSequence() {
+  const progression = [
+    { lift: "arranque", attempt: 1 },
+    { lift: "arranque", attempt: 2 },
+    { lift: "arranque", attempt: 3 },
+    { lift: "envion", attempt: 1 },
+    { lift: "envion", attempt: 2 },
+    { lift: "envion", attempt: 3 },
+  ];
+
+  const idx = progression.findIndex(
+    (p) => p.lift === currentLift && p.attempt === currentAttempt
+  );
+  if (idx === -1 || idx === progression.length - 1) return;
+
+  const next = progression[idx + 1];
+  if (!canAccessAttempt(next.lift, next.attempt)) return;
+
+  activateLiftAttempt(next.lift, next.attempt);
+}
+
+// -------------------------
+// TABS – MANEJO DE CLICS
 // -------------------------
 
 function setupTabs() {
   const liftTabs = document.querySelectorAll(".tab-lift");
   liftTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      const liftId = tab.dataset.lift;
-      if (!liftId || liftId === currentLift) return;
-
-      // Si la pestaña está deshabilitada visualmente, no hacer nada
       if (tab.classList.contains("disabled")) return;
+      const liftId = tab.dataset.lift;
+      if (!liftId) return;
 
-      currentLift = liftId;
-
-      liftTabs.forEach((t) =>
-        t.classList.toggle("active", t === tab)
-      );
-
-      const label =
-        LIFTS.find((l) => l.id === currentLift)?.label || currentLift;
-      const currentLiftLabel = document.getElementById("currentLiftLabel");
-      if (currentLiftLabel) currentLiftLabel.textContent = label;
-
-      renderPhases();
-      loadAttemptStatusIntoUI();
-      recalcTotals();
-      updateCurrentIndicator();
-      updateTabsAvailability();
+      // Al cambiar de levantamiento, abrimos el intento 1 de ese levantamiento
+      activateLiftAttempt(liftId, 1);
     });
   });
 
   const attemptTabs = document.querySelectorAll(".tab-attempt");
   attemptTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      const attempt = Number(tab.dataset.attempt || "1");
-      if (attempt === currentAttempt) return;
-
-      // Si la pestaña está deshabilitada, no permitir acceso
       if (tab.classList.contains("disabled")) return;
-
-      currentAttempt = attempt;
-
-      attemptTabs.forEach((t) =>
-        t.classList.toggle("active", t === tab)
-      );
-
-      const attemptLabel = document.getElementById("currentAttemptLabel");
-      if (attemptLabel)
-        attemptLabel.textContent = `Intento ${currentAttempt}`;
-
-      renderPhases();
-      loadAttemptStatusIntoUI();
-      recalcTotals();
-      updateCurrentIndicator();
-      updateTabsAvailability();
+      const attempt = Number(tab.dataset.attempt || "1");
+      activateLiftAttempt(currentLift, attempt);
     });
   });
 }
@@ -940,12 +967,10 @@ document.addEventListener("DOMContentLoaded", () => {
   setupAthleteForm();
   setupHeaderLockButton();
 
-  renderPhases();
   setupAttemptStatusUI();
   setupTabs();
   setupActions();
-  loadAttemptStatusIntoUI();
-  recalcTotals();
-  updateCurrentIndicator();
-  updateTabsAvailability(); // arranque 1 habilitado, resto bloqueado al inicio
+
+  // Iniciar en Arranque intento 1
+  activateLiftAttempt("arranque", 1);
 });
