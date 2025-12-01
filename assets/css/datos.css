@@ -1,0 +1,27 @@
+/* datos.css */
+
+.datos-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.datos-section {
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+}
+
+.datos-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.8rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.datos-form .form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.6rem;
+}

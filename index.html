@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma de Levantamiento Olímpico</title>
+
+  <!-- CSS global -->
+  <link rel="stylesheet" href="assets/css/main.css" />
+</head>
+<body class="light">
+  <div class="app app-home">
+    <header class="main-header">
+      <div class="brand">
+        <h1>Plataforma de Levantamiento Olímpico</h1>
+        <p class="subtitle">Gestión técnica, planillas y datos de competencia</p>
+      </div>
+
+      <div class="theme-toggle">
+        <span>Tema</span>
+        <button id="themeBtn" type="button">
+          <span id="themeIcon">🌞</span>
+          <span id="themeLabel">Claro</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link active">Inicio</a>
+      <a href="datos.html" class="nav-link">Datos de personas e instituciones</a>
+      <a href="planilla-tecnica.html" class="nav-link">Planilla técnica</a>
+    </nav>
+
+    <main class="home-content">
+      <section class="hero">
+        <h2>Bienvenido/a</h2>
+        <p>
+          Esta aplicación está pensada para jueces, entrenadores e instituciones de
+          levantamiento olímpico de pesas. Desde aquí podés gestionar los datos de los
+          participantes y utilizar la planilla técnica detallada para cada intento.
+        </p>
+      </section>
+
+      <section class="home-grid">
+        <article class="home-card">
+          <h3>1. Cargar datos</h3>
+          <p>
+            Registrá atletas, entrenadores, instituciones y jueces en un solo lugar.
+          </p>
+          <a href="datos.html" class="btn-primary">Ir a gestión de datos</a>
+        </article>
+
+        <article class="home-card">
+          <h3>2. Evaluar intentos</h3>
+          <p>
+            Utilizá la planilla técnica para evaluar Arranque y Envión, intento por intento.
+          </p>
+          <a href="planilla-tecnica.html" class="btn-secondary">Ir a planilla técnica</a>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- JS global: tema, navegación básica, etc. -->
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de datos – Levantamiento Olímpico</title>
+
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/datos.css" />
+</head>
+<body class="light">
+  <div class="app app-datos">
+    <header class="main-header">
+      <div class="brand">
+        <h1>Gestión de datos</h1>
+        <p class="subtitle">Instituciones, atletas, entrenadores y jueces</p>
+      </div>
+
+      <div class="theme-toggle">
+        <span>Tema</span>
+        <button id="themeBtn" type="button">
+          <span id="themeIcon">🌞</span>
+          <span id="themeLabel">Claro</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link">Inicio</a>
+      <a href="datos.html" class="nav-link active">Datos de personas e instituciones</a>
+      <a href="planilla-tecnica.html" class="nav-link">Planilla técnica</a>
+    </nav>
+
+    <main class="datos-content">
+
+      <!-- 1) INSTITUCIONES -->
+      <section class="datos-section" id="section-instituciones">
+        <header class="datos-section-header">
+          <h2>Instituciones / Clubes</h2>
+        </header>
+
+        <form id="formInstitucion" class="datos-form">
+          <div class="field">
+            <label for="institucionNombre">Nombre de la institución</label>
+            <input type="text" id="institucionNombre" required />
+          </div>
+          <div class="field">
+            <label for="institucionSigla">Sigla / abreviatura</label>
+            <input type="text" id="institucionSigla" />
+          </div>
+          <div class="field">
+            <label for="institucionCiudad">Ciudad / Región</label>
+            <input type="text" id="institucionCiudad" />
+          </div>
+          <div class="field">
+            <label for="institucionContacto">Contacto (tel / mail)</label>
+            <input type="text" id="institucionContacto" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Guardar institución</button>
+            <button type="reset" class="btn-secondary">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="datos-list">
+          <h3>Listado de instituciones</h3>
+          <table id="tablaInstituciones">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Sigla</th>
+                <th>Ciudad</th>
+                <th>Contacto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2) ATLETAS -->
+      <section class="datos-section" id="section-atletas">
+        <header class="datos-section-header">
+          <h2>Atletas</h2>
+        </header>
+
+        <form id="formAtleta" class="datos-form">
+          <div class="field">
+            <label for="atletaNombre">Nombre completo</label>
+            <input type="text" id="atletaNombre" required />
+          </div>
+          <div class="field">
+            <label for="atletaDocumento">Documento / ID</label>
+            <input type="text" id="atletaDocumento" />
+          </div>
+          <div class="field">
+            <label for="atletaCategoria">Categoría</label>
+            <input type="text" id="atletaCategoria" placeholder="Ej: 81 kg" />
+          </div>
+          <div class="field">
+            <label for="atletaPesoCorporal">Peso corporal</label>
+            <input type="text" id="atletaPesoCorporal" placeholder="Ej: 79.3 kg" />
+          </div>
+          <div class="field">
+            <label for="atletaInstitucionSelect">Institución / Club</label>
+            <select id="atletaInstitucionSelect" class="select-institucion">
+              <option value="">(Primero cargá instituciones)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="atletaObservaciones">Observaciones</label>
+            <input type="text" id="atletaObservaciones" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Guardar atleta</button>
+            <button type="reset" class="btn-secondary">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="datos-list">
+          <h3>Listado de atletas</h3>
+          <table id="tablaAtletas">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Documento</th>
+                <th>Categoría</th>
+                <th>Peso corporal</th>
+                <th>Institución</th>
+                <th>Obs.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3) ENTRENADORES -->
+      <section class="datos-section" id="section-entrenadores">
+        <header class="datos-section-header">
+          <h2>Entrenadores</h2>
+        </header>
+
+        <form id="formEntrenador" class="datos-form">
+          <div class="field">
+            <label for="entrenadorNombre">Nombre completo</label>
+            <input type="text" id="entrenadorNombre" required />
+          </div>
+          <div class="field">
+            <label for="entrenadorInstitucionSelect">Institución / Club</label>
+            <select id="entrenadorInstitucionSelect" class="select-institucion">
+              <option value="">(Seleccionar institución)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="entrenadorContacto">Contacto (tel / mail)</label>
+            <input type="text" id="entrenadorContacto" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Guardar entrenador</button>
+            <button type="reset" class="btn-secondary">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="datos-list">
+          <h3>Listado de entrenadores</h3>
+          <table id="tablaEntrenadores">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Institución</th>
+                <th>Contacto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4) JUECES -->
+      <section class="datos-section" id="section-jueces">
+        <header class="datos-section-header">
+          <h2>Jueces</h2>
+        </header>
+
+        <form id="formJuez" class="datos-form">
+          <div class="field">
+            <label for="juezNombre">Nombre completo</label>
+            <input type="text" id="juezNombre" required />
+          </div>
+          <div class="field">
+            <label for="juezNivel">Nivel / categoría de juez</label>
+            <input type="text" id="juezNivel" />
+          </div>
+          <div class="field">
+            <label for="juezContacto">Contacto (tel / mail)</label>
+            <input type="text" id="juezContacto" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Guardar juez</button>
+            <button type="reset" class="btn-secondary">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="datos-list">
+          <h3>Listado de jueces</h3>
+          <table id="tablaJueces">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Nivel</th>
+                <th>Contacto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/datos.js" defer></script>
+</body>
+</html>
